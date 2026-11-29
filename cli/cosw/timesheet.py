@@ -152,7 +152,7 @@ def build_timesheet(
     single group with an empty label.
     """
     rows: list[Row] = []
-    subtotal_seconds: dict[str, float] = {}
+    subtotal_seconds: dict[str, int] = {}
     for span, lo, hi in matches:
         project = _project_name(logbook, span)
         span_client = client_name(logbook, span)
@@ -185,7 +185,9 @@ def build_timesheet(
                     span_id=span.id[:8],
                 )
             )
-            subtotal_seconds[label] = subtotal_seconds.get(label, 0.0) + seconds
+            # Sum the displayed (2-decimal) hours so totals equal the column sum.
+            shown = round(seconds / 36) * 36
+            subtotal_seconds[label] = subtotal_seconds.get(label, 0) + shown
     days = [row.day for row in rows]
     if client is not None:
         # Show the canonical client label, not the filter's casing.

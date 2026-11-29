@@ -109,6 +109,23 @@ def test_export_rounds_to_whole_minutes_consistently(invoke) -> None:
     assert "| **Total** | **3.17** |" in result.output
 
 
+def test_export_totals_equal_sum_of_displayed_hours(invoke) -> None:
+    """Three 10-minute rows show 0.17 each, so the total is 0.51, not the exact 0.50."""
+    for hour in (8, 9, 10):
+        invoke(
+            "add",
+            "apollo11",
+            "--from",
+            f"2026-09-08T{hour:02d}:00:00Z",
+            "--to",
+            f"2026-09-08T{hour:02d}:10:00Z",
+        )
+    result = invoke("export")
+    assert result.output.count("| 0.17 |") == 3
+    assert "| apollo11 | 0.51 |" in result.output
+    assert "| **Total** | **0.51** |" in result.output
+
+
 @pytest.mark.usefixtures("berlin_tz")
 def test_export_splits_overnight_span(invoke) -> None:
     """A span crossing local midnight becomes one row per date, ending 24:00."""
