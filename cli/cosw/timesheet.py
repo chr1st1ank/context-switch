@@ -8,7 +8,7 @@ filtered, range-clipped spans into a language-aware document structure, and
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, override
 
@@ -115,6 +115,11 @@ class Timesheet:
     signature_image: Path | None = None
 
 
+def _round_minute(dt: datetime) -> datetime:
+    """Round to the nearest whole minute so printed times, hours and totals agree."""
+    return (dt + timedelta(seconds=30)).replace(second=0, microsecond=0)
+
+
 def _project_name(logbook: Logbook, span: Span) -> str | None:
     if span.project_id is None:
         return None
@@ -161,7 +166,10 @@ def build_timesheet(
             label = f"{project} ({span_client})"
         else:
             label = project
-        for seg_lo, seg_hi in day_segments(lo, hi):
+        for raw_lo, raw_hi in day_segments(lo, hi):
+            seg_lo, seg_hi = _round_minute(raw_lo), _round_minute(raw_hi)
+            if seg_lo >= seg_hi:
+                continue
             seconds = (seg_hi - seg_lo).total_seconds()
             rows.append(
                 Row(

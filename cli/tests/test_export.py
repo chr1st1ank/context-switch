@@ -96,6 +96,20 @@ def test_export_period_from_filter_bounds(invoke) -> None:
 
 
 @pytest.mark.usefixtures("berlin_tz")
+def test_export_rounds_to_whole_minutes_consistently(invoke) -> None:
+    """Printed times, hours and totals all derive from minute-rounded boundaries."""
+    # Berlin is UTC+2: 21:00:00-23:29:50 local, then a span starting at 23:29:50.
+    invoke("add", "apollo11", "--from", "2026-09-06T19:00:00Z", "--to", "2026-09-06T21:29:50Z")
+    invoke("add", "apollo11", "--from", "2026-09-06T21:29:50Z", "--to", "2026-09-06T22:10:20Z")
+    result = invoke("export", "--columns", "date,start,end,hours,project")
+    assert result.exit_code == 0
+    assert "| 2026-09-06 | 21:00 | 23:30 | 2.50 | apollo11 |" in result.output
+    assert "| 2026-09-06 | 23:30 | 24:00 | 0.50 | apollo11 |" in result.output
+    assert "| 2026-09-07 | 00:00 | 00:10 | 0.17 | apollo11 |" in result.output
+    assert "| **Total** | **3.17** |" in result.output
+
+
+@pytest.mark.usefixtures("berlin_tz")
 def test_export_splits_overnight_span(invoke) -> None:
     """A span crossing local midnight becomes one row per date, ending 24:00."""
     # 23:00–01:00 local in Berlin (CEST, UTC+2).
