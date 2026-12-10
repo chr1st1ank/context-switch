@@ -12,7 +12,7 @@ crate-type = ["cdylib", "rlib"]
 contextswitch-core = { path = "../contextswitch-core", default-features = false, features = [
     "bundled-certs",
 ] }
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
 chrono = "0.4"
 thiserror = "2"
 uuid = { version = "1.0", features = ["v4", "serde"] }

@@ -14,7 +14,7 @@ pyo3 = { version = "0.30", features = [
     "abi3-py310",
 ], optional = true }
 thiserror = "2"
-age = { version = "0.12", default-features = false }
+age = { version = "0.13", default-features = false }
 getrandom = "0.4"
 minreq = { version = "3" }
 hex = "0.4"
